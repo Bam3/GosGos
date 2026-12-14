@@ -31,6 +31,23 @@
                             <div class="valid-feedback">Looks good!</div>
                         </div>
                         <div class="mb-3">
+                            <label class="form-label" for="nickName"
+                                >Vzdevek (kratica)</label
+                            >
+                            <input
+                                class="form-control"
+                                type="text"
+                                id="nickName"
+                                name="nickName"
+                                maxlength="4"
+                                placeholder="npr. MB"
+                                required
+                            />
+                            <div class="invalid-feedback">
+                                Vzdevek je obvezen.
+                            </div>
+                        </div>
+                        <div class="mb-3">
                             <label for="exampleColorInput" class="form-label"
                                 >Barva uporabnika</label
                             >
@@ -72,6 +89,37 @@
                                 required
                             />
                             <div class="valid-feedback">Looks good!</div>
+                        </div>
+                        <h6 class="mt-4 mb-3">Novo gospodinjstvo</h6>
+                        <div class="mb-3">
+                            <label class="form-label" for="householdName"
+                                >Ime gospodinjstva</label
+                            >
+                            <input
+                                class="form-control"
+                                type="text"
+                                id="householdName"
+                                name="householdName"
+                                required
+                            />
+                            <div class="invalid-feedback">
+                                Ime gospodinjstva je obvezno.
+                            </div>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label" for="householdAddress"
+                                >Naslov</label
+                            >
+                            <input
+                                class="form-control"
+                                type="text"
+                                id="householdAddress"
+                                name="householdAddress"
+                                required
+                            />
+                            <div class="invalid-feedback">
+                                Naslov je obvezen.
+                            </div>
                         </div>
                         <button class="btn btn-success btn-block">
                             Registracija
