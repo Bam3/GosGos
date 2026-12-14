@@ -50,6 +50,7 @@ const {
     renderLogin,
     logoutUser,
     getLoggedinUser,
+    registerUser,
 } = require('./controllers/users')
 
 const {
@@ -803,18 +804,14 @@ app.post(
     },
 )
 
-app.post('/register', async (req, res) => {
+app.post('/register', async (req, res, next) => {
     try {
-        const { email, username, password, color } = req.body
-        const user = new User({
-            email,
-            username,
-            roll: 'user',
-            color,
-        })
-        const registeredUser = await User.register(user, password)
+        const registeredUser = await registerUser(req.body)
         req.login(registeredUser, (err) => {
             if (err) return next(err)
+            // Same session values the login route sets
+            req.session.household = registeredUser.household
+            req.session.usersID = registeredUser._id
             req.flash('success', 'Pozdravljen v GosGos!')
             res.redirect('/expenses/new')
         })

@@ -59,12 +59,16 @@ module.exports.containsWord = (text, word) =>
         text,
     )
 
-// "12,34", "12.34" and OCR variants like "12, 34"
+// "12,34", "12.34", OCR variants like "12, 34" and amounts with thousands
+// separators like "2.300,00" or "2,300.00". A plain space is not taken as a
+// thousands separator: on receipts "1 250,00" is a quantity and a price
 const findAmounts = (line) =>
     // not followed by more digits, so "28.04.2022" is no amount
-    [...line.matchAll(/(\d{1,5})\s?[.,]\s?(\d{2})(?![\d%]|[.,]\d)/g)].map(
-        (match) => parseFloat(`${match[1]}.${match[2]}`),
-    )
+    [
+        ...line.matchAll(
+            /(\d{1,3}(?:[.,  ]\d{3})+|\d{1,5})\s?[.,]\s?(\d{2})(?![\d%]|[.,]\d)/g,
+        ),
+    ].map((match) => parseFloat(`${match[1].replace(/\D/g, '')}.${match[2]}`))
 
 module.exports.findTotal = (text) => {
     const lines = text.split('\n').map((line) => line.trim())
