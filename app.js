@@ -80,6 +80,21 @@ const {
 } = require('./controllers/debit')
 
 const {
+    getIncomePage,
+    findIncome,
+    getMembers,
+    createIncome,
+    updateIncome,
+    deleteIncome,
+    getMonthlyIncome,
+    getMonthlySpending,
+    getMonthSavings,
+    toMonthValue,
+    previousMonth,
+    earnedMonthOf,
+} = require('./controllers/income')
+
+const {
     getLastMonthStartEndDate,
     getNextMonthStartEndDate,
 } = require('./public/javascripts/pureFunctions')
@@ -313,7 +328,12 @@ app.get(
                     share,
                     category,
                 })
-                res.render('expenses/index', context)
+                const monthSavings = await getMonthSavings(req, {
+                    from,
+                    to,
+                    share,
+                })
+                res.render('expenses/index', { ...context, monthSavings })
             }
         }
     }),
@@ -370,7 +390,12 @@ app.post(
                 to,
                 share: 'true',
             })
-            res.render('expenses/index', lastMonths)
+            const monthSavings = await getMonthSavings(req, {
+                from,
+                to,
+                share: 'true',
+            })
+            res.render('expenses/index', { ...lastMonths, monthSavings })
         }
     }),
 )
@@ -429,7 +454,17 @@ app.get(
         const year = parseInt(req.query.year) || new Date().getFullYear()
         const share = parseShare(req.query.share)
         const report = await getYearlyReport(req, { year, share })
-        res.render('report/index', { ...report, availableYears })
+        const incomeMonths = await getMonthlyIncome(req, { year, share })
+        const spendingMonths = await getMonthlySpending(req, { year, share })
+        const sum = (months) => months.reduce((total, m) => total + m, 0)
+        res.render('report/index', {
+            ...report,
+            availableYears,
+            incomeMonths,
+            incomeTotal: sum(incomeMonths),
+            spendingMonths,
+            spendingTotal: sum(spendingMonths),
+        })
     }),
 )
 
@@ -596,6 +631,93 @@ app.delete(
     isLoggedIn,
     catchAsync(async (req, res) => {
         deleteDebit(req, res)
+    }),
+)
+
+app.get(
+    '/incomes',
+    isLoggedIn,
+    catchAsync(async (req, res) => {
+        const year = parseInt(req.query.year) || new Date().getFullYear()
+        const page = await getIncomePage(req, year)
+        res.render('incomes/index', {
+            ...page,
+            year,
+            form: {
+                user: String(req.session.usersID),
+                month: toMonthValue(),
+                // A salary is usually for the month before it is paid
+                earnedMonth: toMonthValue(previousMonth()),
+                amount: '',
+                description: 'Plača',
+            },
+        })
+    }),
+)
+app.post(
+    '/incomes',
+    isLoggedIn,
+    catchAsync(async (req, res) => {
+        const { income, error } = await createIncome(req)
+        if (error) {
+            req.flash('error', error)
+            return res.redirect('/incomes')
+        }
+        req.flash(
+            'success',
+            `Prihodek €${income.amount.toFixed(2)} je shranjen.`,
+        )
+        res.redirect(`/incomes?year=${income.month.getUTCFullYear()}`)
+    }),
+)
+app.get(
+    '/incomes/:id/edit',
+    isLoggedIn,
+    catchAsync(async (req, res) => {
+        const income = await findIncome(req, req.params.id)
+        if (!income) {
+            req.flash('error', 'Iskanega prihodka ni moč najti!')
+            return res.redirect('/incomes')
+        }
+        res.render('incomes/edit', {
+            income,
+            members: await getMembers(req),
+            form: {
+                user: String(income.user),
+                month: toMonthValue(income.month),
+                earnedMonth: toMonthValue(earnedMonthOf(income)),
+                amount: income.amount,
+                description: income.description,
+            },
+        })
+    }),
+)
+app.put(
+    '/incomes/:id',
+    isLoggedIn,
+    catchAsync(async (req, res) => {
+        const { income, error } = await updateIncome(req, req.params.id)
+        if (error) {
+            req.flash('error', error)
+            return res.redirect(
+                income ? `/incomes/${income.id}/edit` : '/incomes',
+            )
+        }
+        req.flash('success', 'Prihodek je posodobljen.')
+        res.redirect(`/incomes?year=${income.month.getUTCFullYear()}`)
+    }),
+)
+app.delete(
+    '/incomes/:id',
+    isLoggedIn,
+    catchAsync(async (req, res) => {
+        const income = await deleteIncome(req, req.params.id)
+        if (income) req.flash('success', 'Prihodek je izbrisan.')
+        res.redirect(
+            income
+                ? `/incomes?year=${income.month.getUTCFullYear()}`
+                : '/incomes',
+        )
     }),
 )
 // app.get(

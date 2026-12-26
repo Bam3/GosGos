@@ -1,0 +1,105 @@
+<form action="<%= action %>" method="POST" class="validated-form" novalidate>
+    <div class="mb-3">
+        <label for="user" class="form-label">Član</label>
+        <select id="user" name="user" class="form-select" required>
+            <% for (const member of members) { %>
+            <option value="<%= member.id %>" <%= member.id === form.user ? 'selected' : '' %>>
+                <%= member.username %>
+            </option>
+            <% } %>
+        </select>
+    </div>
+    <div class="mb-3">
+        <label for="month" class="form-label">Mesec prejema</label>
+        <input
+            type="month"
+            id="month"
+            name="month"
+            class="form-control"
+            value="<%= form.month %>"
+            aria-describedby="monthHelp"
+            required
+        />
+        <div class="invalid-feedback">Mesec je obvezen.</div>
+        <div id="monthHelp" class="form-text">
+            Mesec, v katerem prihodek prejmeš in porabiš. Po njem se računa
+            prihranek.
+        </div>
+    </div>
+    <div class="mb-3">
+        <label for="earnedMonth" class="form-label">Za mesec</label>
+        <input
+            type="month"
+            id="earnedMonth"
+            name="earnedMonth"
+            class="form-control"
+            value="<%= form.earnedMonth %>"
+            aria-describedby="earnedMonthHelp"
+        />
+        <div id="earnedMonthHelp" class="form-text">
+            Mesec, za katerega je prihodek, npr. november za plačo, izplačano
+            10. decembra. Po njem se računa letna plača.
+        </div>
+    </div>
+    <div class="mb-3">
+        <label for="amount" class="form-label">Znesek</label>
+        <div class="input-group">
+            <span class="input-group-text">€</span>
+            <input
+                type="number"
+                id="amount"
+                name="amount"
+                class="form-control"
+                step="0.01"
+                min="0.01"
+                inputmode="decimal"
+                value="<%= form.amount %>"
+                required
+            />
+            <div class="invalid-feedback">Znesek je obvezen.</div>
+        </div>
+    </div>
+    <div class="mb-3">
+        <label for="description" class="form-label">Opis</label>
+        <input
+            type="text"
+            id="description"
+            name="description"
+            class="form-control"
+            maxlength="100"
+            list="incomeDescriptions"
+            value="<%= form.description %>"
+        />
+        <datalist id="incomeDescriptions">
+            <option value="Plača"></option>
+            <option value="Regres"></option>
+            <option value="Bonus"></option>
+            <option value="Božičnica"></option>
+        </datalist>
+    </div>
+    <div class="d-grid">
+        <button class="btn btn-success"><%= submitLabel %></button>
+    </div>
+</form>
+<script>
+    // Moving "Mesec prejema" moves "Za mesec" by as many months, so a
+    // salary stays one month earlier and a bonus stays in the same month
+    ;(() => {
+        const received = document.getElementById('month')
+        const earned = document.getElementById('earnedMonth')
+        const toIndex = (value) => {
+            const [year, month] = value.split('-').map(Number)
+            return year * 12 + month - 1
+        }
+        const toValue = (index) =>
+            `${Math.floor(index / 12)}-${String((index % 12) + 1).padStart(2, '0')}`
+        let previous = received.value
+        received.addEventListener('change', () => {
+            if (previous && received.value && earned.value) {
+                const shift = toIndex(received.value) - toIndex(previous)
+                earned.value = toValue(toIndex(earned.value) + shift)
+            }
+            previous = received.value
+        })
+    })()
+</script>

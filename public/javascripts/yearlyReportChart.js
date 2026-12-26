@@ -5,6 +5,23 @@ const yearlyReportDatasets = categoryRows.map((row) => ({
     backgroundColor: row.color || '#adb5bd',
 }))
 
+// Income as a line over the bars, in its own stack so it is not added
+// to the expenses
+if (incomeMonths) {
+    yearlyReportDatasets.unshift({
+        type: 'line',
+        label: 'Prihodki',
+        data: incomeMonths,
+        stack: 'income',
+        borderColor: '#212529',
+        backgroundColor: '#212529',
+        borderWidth: 2,
+        pointRadius: 3,
+        tension: 0.2,
+        order: -1,
+    })
+}
+
 new Chart(document.getElementById('yearlyReportChart'), {
     type: 'bar',
     data: {

@@ -1,0 +1,109 @@
+<% layout('layouts/boilerplate')%>
+<%
+const monthName = (date) => date.toLocaleDateString('sl-SI', {
+    month: 'long', year: 'numeric', timeZone: 'UTC',
+})
+// Incomes are sorted by month, group them for the list
+const groups = []
+for (const income of incomes) {
+    const key = income.month.getTime()
+    if (!groups.length || groups[groups.length - 1].key !== key) {
+        groups.push({ key, label: monthName(income.month), incomes: [], total: 0 })
+    }
+    const group = groups[groups.length - 1]
+    group.incomes.push(income)
+    group.total += income.amount
+}
+%>
+<div class="row">
+    <div class="col-md-12 mb-2">
+        <h1>Prihodki</h1>
+    </div>
+
+    <div class="col-md-4 mb-4">
+        <div class="card">
+            <div class="card-body">
+                <h5 class="card-title">Nov prihodek</h5>
+                <%- include('form', { action: '/incomes', form, members, submitLabel: 'Dodaj' }) %>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-8">
+        <form action="/incomes" method="GET" class="d-flex align-items-center gap-2 mb-3">
+            <label for="year">Leto:</label>
+            <select id="year" name="year" class="form-select w-auto" onchange="this.form.submit()">
+                <% for (const availableYear of availableYears) { %>
+                <option value="<%= availableYear %>" <%= availableYear === year ? 'selected' : '' %>>
+                    <%= availableYear %>
+                </option>
+                <% } %>
+            </select>
+            <span class="ms-auto fw-bold">Prejeto skupaj: €<%= total.toFixed(2) %></span>
+        </form>
+
+        <% if (memberTotals.length) { %>
+        <table class="table table-sm mb-1">
+            <thead class="table-light">
+                <tr>
+                    <th>Član</th>
+                    <th class="text-end">Prejeto v letu <%= year %></th>
+                    <th class="text-end">Zasluženo za leto <%= year %></th>
+                </tr>
+            </thead>
+            <tbody>
+                <% for (const { member, received, earned } of memberTotals) { %>
+                <tr>
+                    <td><%= member.username %></td>
+                    <td class="text-end">€<%= received.toFixed(2) %></td>
+                    <td class="text-end">€<%= earned.toFixed(2) %></td>
+                </tr>
+                <% } %>
+            </tbody>
+        </table>
+        <p class="small text-muted">
+            Prejeto: po mesecu prejema, tako se računa prihranek. Zasluženo: po
+            mesecu, za katerega je prihodek, npr. letna plača.
+        </p>
+        <% } %>
+
+        <% if (groups.length === 0) { %>
+        <p class="lead">Za leto <%= year %> ni vnesenih prihodkov.</p>
+        <% } %>
+        <% for (const group of groups) { %>
+        <div class="d-flex justify-content-between mt-3 mb-1">
+            <h5 class="mb-0 text-capitalize"><%= group.label %></h5>
+            <span class="text-muted">€<%= group.total.toFixed(2) %></span>
+        </div>
+        <ul class="list-group">
+            <% for (const income of group.incomes) { %>
+            <li class="list-group-item d-flex align-items-center justify-content-between gap-2">
+                <div>
+                    <span
+                        class="badge me-1"
+                        style="background-color: <%= income.user ? income.user.color : '#adb5bd' %>"
+                        ><%= income.user ? income.user.nickName : '?' %></span
+                    >
+                    <%= income.description %>
+                    <% const earned = income.earnedMonth || income.month
+                    if (earned.getTime() !== income.month.getTime()) { %>
+                    <small class="text-muted">za <%= monthName(earned) %></small>
+                    <% } %>
+                </div>
+                <div class="d-flex align-items-center gap-2">
+                    <span class="fw-bold text-nowrap">€<%= income.amount.toFixed(2) %></span>
+                    <a class="btn btn-light btn-sm" href="/incomes/<%= income.id %>/edit">Uredi</a>
+                    <form
+                        action="/incomes/<%= income.id %>?_method=DELETE"
+                        method="POST"
+                        onsubmit="return confirm('Izbrišem ta prihodek?')"
+                    >
+                        <button class="btn btn-sm btn-warning">Izbriši</button>
+                    </form>
+                </div>
+            </li>
+            <% } %>
+        </ul>
+        <% } %>
+    </div>
+</div>
