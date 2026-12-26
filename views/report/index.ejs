@@ -10,6 +10,11 @@ const monthLink = (linkYear, monthIndex, categoryId) => {
 const costCell = (cost, linkYear, monthIndex, categoryId) => cost
     ? `<a class="text-reset" href="${monthLink(linkYear, monthIndex, categoryId)}">${cost.toFixed(2)}</a>`
     : '–'
+// Income minus everything spent, not only the expenses in the table
+const spendingLabel = share === 'true'
+    ? 'Vsi stroški gospodinjstva'
+    : 'Moji stroški z deležem skupnih'
+const savingsTotal = incomeTotal - spendingTotal
 %>
 <div class="row">
     <div class="col-md-12 d-flex flex-wrap align-items-center justify-content-between gap-2 mb-2">
@@ -47,9 +52,27 @@ const costCell = (cost, linkYear, monthIndex, categoryId) => cost
                 </form>
                 <hr />
                 <h4>Skupaj: €<%= total.toFixed(2) %></h4>
-                <p class="lead mb-0">
+                <p class="lead">
                     Povprečje na mesec: €<%= (total / 12).toFixed(2) %>
                 </p>
+                <% if (incomeTotal) { %>
+                <p class="mb-1">
+                    <%= share === 'true' ? 'Prihodki gospodinjstva' : 'Moji prihodki' %>:
+                    €<%= incomeTotal.toFixed(2) %>
+                </p>
+                <p class="mb-1">
+                    <%= spendingLabel %>: €<%= spendingTotal.toFixed(2) %>
+                </p>
+                <p class="fw-bold mb-0 <%= savingsTotal >= 0 ? 'text-success' : 'text-danger' %>">
+                    Prihranek: €<%= savingsTotal.toFixed(2) %>
+                </p>
+                <p class="small text-muted mb-0 mt-1">
+                    Prihodki so šteti v mesecu, ko jih prejmeš.
+                </p>
+                <% } else { %>
+                <a class="small" href="/incomes">Vnesi prihodke</a> za primerjavo s
+                stroški.
+                <% } %>
             </div>
         </div>
     </div>
@@ -139,6 +162,36 @@ const costCell = (cost, linkYear, monthIndex, categoryId) => cost
                     <% }) %>
                     <td>€<%= total.toFixed(2) %></td>
                 </tr>
+                <% if (incomeTotal) { %>
+                <tr class="fw-normal">
+                    <td class="text-start">
+                        <a class="text-reset" href="/incomes?year=<%= year %>">Prihodki</a>
+                    </td>
+                    <% incomeMonths.forEach((income) => { %>
+                    <td><%= income ? income.toFixed(2) : '–' %></td>
+                    <% }) %>
+                    <td>€<%= incomeTotal.toFixed(2) %></td>
+                </tr>
+                <tr class="fw-normal">
+                    <td class="text-start"><%= spendingLabel %></td>
+                    <% spendingMonths.forEach((spending) => { %>
+                    <td><%= spending ? spending.toFixed(2) : '–' %></td>
+                    <% }) %>
+                    <td>€<%= spendingTotal.toFixed(2) %></td>
+                </tr>
+                <tr>
+                    <td class="text-start">Prihranek</td>
+                    <% incomeMonths.forEach((income, i) => {
+                        const savings = income - spendingMonths[i] %>
+                    <td class="<%= savings > 0 ? 'text-success' : savings < 0 ? 'text-danger' : '' %>">
+                        <%= income || spendingMonths[i] ? savings.toFixed(2) : '–' %>
+                    </td>
+                    <% }) %>
+                    <td class="<%= savingsTotal >= 0 ? 'text-success' : 'text-danger' %>">
+                        €<%= savingsTotal.toFixed(2) %>
+                    </td>
+                </tr>
+                <% } %>
             </tfoot>
         </table>
         <p class="text-muted small">
@@ -151,5 +204,6 @@ const costCell = (cost, linkYear, monthIndex, categoryId) => cost
 <script>
     const monthLabels = <%- JSON.stringify(monthLabels) %>
     const categoryRows = <%- JSON.stringify(categoryRows) %>
+    const incomeMonths = <%- JSON.stringify(incomeTotal ? incomeMonths : null) %>
 </script>
 <script src="/javascripts/yearlyReportChart.js"></script>
