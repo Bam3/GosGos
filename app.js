@@ -9,6 +9,7 @@ const express = require('express')
 const ejsMate = require('ejs-mate')
 const path = require('path')
 const methodOverride = require('method-override')
+const { euro, amount } = require('./utils/format')
 const catchAsync = require('./utils/catchAsync')
 const ExpressError = require('./utils/ExpressError')
 const passport = require('passport')
@@ -179,6 +180,9 @@ app.use(session(sessionConfig))
 //middle ware
 app.engine('ejs', ejsMate)
 app.set('view engine', 'ejs')
+// Number formatting for every view: euro(4100) = 4.100,00 €
+app.locals.euro = euro
+app.locals.amount = amount
 app.set('views', path.join(__dirname, 'views'))
 app.set('contollers', path.join(__dirname, 'controllers'))
 app.set('public', path.join(__dirname, 'public'))
@@ -663,10 +667,7 @@ app.post(
             req.flash('error', error)
             return res.redirect('/incomes')
         }
-        req.flash(
-            'success',
-            `Prihodek €${income.amount.toFixed(2)} je shranjen.`,
-        )
+        req.flash('success', `Prihodek ${euro(income.amount)} je shranjen.`)
         res.redirect(`/incomes?year=${income.month.getUTCFullYear()}`)
     }),
 )
@@ -865,7 +866,7 @@ app.delete(
         await deleteApiKey(req)
         req.flash(
             'success',
-            'Key deleted, your phone can no longer send payments.',
+            'Ključ je izbrisan, telefon ne more več pošiljati plačil.',
         )
         res.redirect('/settings#phone')
     }),
@@ -887,10 +888,7 @@ app.post(
         if (!expense) {
             req.flash('error', 'Iskanega plačila ni moč najti!')
         } else {
-            req.flash(
-                'success',
-                `Strošek €${expense.cost.toFixed(2)} je shranjen.`,
-            )
+            req.flash('success', `Strošek ${euro(expense.cost)} je shranjen.`)
         }
         res.redirect('/payments')
     }),
@@ -945,12 +943,12 @@ app.post('/register', async (req, res, next) => {
 })
 
 app.all('*', (req, res, next) => {
-    next(new ExpressError('Page not Found', 404))
+    next(new ExpressError('Strani ni mogoče najti.', 404))
 })
 //error Handler
 app.use((err, req, res, next) => {
     const { statusCode = 500 } = err
-    if (!err.message) err.message = 'Oh No, Something went wrong!'
+    if (!err.message) err.message = 'Prišlo je do napake.'
     res.status(statusCode).render('error', {
         err,
     })

@@ -24,7 +24,19 @@ const dataCategories = {
 const configCategories = {
     type: 'pie',
     data: dataCategories,
-    options: {},
+    options: {
+        plugins: {
+            tooltip: {
+                callbacks: {
+                    label: (context) =>
+                        ` ${context.parsed.toLocaleString('sl-SI', {
+                            style: 'currency',
+                            currency: 'EUR',
+                        })}`,
+                },
+            },
+        },
+    },
 }
 const myChart = new Chart(
     document.getElementById('myChartCategories'),

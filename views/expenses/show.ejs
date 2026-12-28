@@ -5,7 +5,7 @@
         <p class="card-text"><%= expense.description%></p>
     </div>
     <ul class="list-group list-group-flush">
-        <li class="list-group-item">Znesek: €<%= expense.cost.toFixed(2)%></li>
+        <li class="list-group-item">Znesek: <%= euro(expense.cost) %></li>
         <li class="list-group-item">
             Plačnik:
             <ul>
@@ -41,7 +41,7 @@
                 >Uredi
             </a>
 
-            <button class="btn btn-warning" type="submit">Izbriši</button>
+            <button class="btn btn-outline-danger" type="submit">Izbriši</button>
         </div>
     </form>
 </div>

@@ -61,7 +61,9 @@ receiptInput.addEventListener('change', async () => {
     const missing = []
     if (result.cost) {
         document.querySelector('#price').value = result.cost.toFixed(2)
-        found.push(`cena €${result.cost.toFixed(2)}`)
+        found.push(
+            `cena ${result.cost.toLocaleString('sl-SI', { style: 'currency', currency: 'EUR' })}`,
+        )
     } else missing.push('cena')
     if (result.date) {
         document.querySelector('#date').value = result.date

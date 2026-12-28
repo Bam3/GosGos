@@ -8,7 +8,7 @@ const monthLink = (linkYear, monthIndex, categoryId) => {
         `&share=${share}` + (categoryId ? `&category=${categoryId}` : '')
 }
 const costCell = (cost, linkYear, monthIndex, categoryId) => cost
-    ? `<a class="text-reset" href="${monthLink(linkYear, monthIndex, categoryId)}">${cost.toFixed(2)}</a>`
+    ? `<a class="text-reset" href="${monthLink(linkYear, monthIndex, categoryId)}">${amount(cost)}</a>`
     : '–'
 %>
 <div class="row">
@@ -106,14 +106,14 @@ const costCell = (cost, linkYear, monthIndex, categoryId) => cost
             <% for (const entry of comparison.series) { %>
             <li class="list-group-item d-flex justify-content-between align-items-center">
                 <div>
-                    <b><%= entry.year %></b>: €<%= entry.total.toFixed(2) %>
+                    <b><%= entry.year %></b>: <%= euro(entry.total) %>
                     <div class="small text-muted">
-                        €<%= entry.monthlyAverage.toFixed(2) %> / mesec
+                        <%= euro(entry.monthlyAverage) %> / mesec
                     </div>
                 </div>
                 <% if (entry.change !== null) { %>
                 <span class="badge <%= entry.change > 0 ? 'text-bg-danger' : 'text-bg-success' %>">
-                    <%= entry.change > 0 ? '+' : '' %><%= entry.change.toFixed(1) %> %
+                    <%= entry.change > 0 ? '+' : '' %><%= amount(entry.change, 1) %> %
                 </span>
                 <% } %>
             </li>
@@ -145,13 +145,13 @@ const costCell = (cost, linkYear, monthIndex, categoryId) => cost
                     <% entry.months.forEach((cost, i) => { %>
                     <td><%- costCell(cost, entry.year, i, comparison.category.id) %></td>
                     <% }) %>
-                    <td class="fw-bold">€<%= entry.total.toFixed(2) %></td>
-                    <td>€<%= entry.monthlyAverage.toFixed(2) %></td>
+                    <td class="fw-bold"><%= euro(entry.total) %></td>
+                    <td><%= euro(entry.monthlyAverage) %></td>
                     <% if (entry.change === null) { %>
                     <td>–</td>
                     <% } else { %>
                     <td class="<%= entry.change > 0 ? 'text-danger' : 'text-success' %>">
-                        <%= entry.change > 0 ? '+' : '' %><%= entry.change.toFixed(1) %> %
+                        <%= entry.change > 0 ? '+' : '' %><%= amount(entry.change, 1) %> %
                     </td>
                     <% } %>
                 </tr>

@@ -25,6 +25,8 @@
 
     let switchElement = document.querySelector('#sharedExpenseSwitch')
     let payerSelectorElement = document.querySelector('#payerSelector')
+    // Only the expense form has the payer selector
+    if (!switchElement || !payerSelectorElement) return
     let payerSelectorInputElements =
         payerSelectorElement.querySelectorAll('input')
 

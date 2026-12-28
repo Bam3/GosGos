@@ -40,3 +40,6 @@
         height: 420px;
     }
 }
+.chart-container.chart-container-sm {
+    height: 260px;
+}

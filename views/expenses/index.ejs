@@ -94,14 +94,13 @@
                 <% for (user of comparison.expensesByUser) { %>
                 <div>
                     <h5 class="lead">
-                        <b><%= user.name %></b>: €<%=
-                        user.sumOfPayments.toFixed(2)%>
+                        <b><%= user.name %></b>: <%= euro(user.sumOfPayments) %>
                     </h5>
                 </div>
                 <% } %> <% if (String(filter.share).toLowerCase() === 'true') {
                 %>
                 <hr />
-                <h4>Skupaj: €<%= sum.toFixed(2) %></h4>
+                <h4>Skupaj: <%= euro(sum) %></h4>
                 <h3 class="lead text-success"><%= comparison.message%></h3>
                 <% } %>
                 <% if (monthSavings) { %>
@@ -110,15 +109,15 @@
                 <% if (monthSavings.income) { %>
                 <div class="d-flex justify-content-between">
                     <span><%= filter.share === 'false' ? 'Moji prihodki' : 'Prihodki gospodinjstva' %></span>
-                    <span>€<%= monthSavings.income.toFixed(2) %></span>
+                    <span><%= euro(monthSavings.income) %></span>
                 </div>
                 <div class="d-flex justify-content-between">
                     <span><%= filter.share === 'false' ? 'Moji stroški z deležem skupnih' : 'Vsi stroški gospodinjstva' %></span>
-                    <span>€<%= monthSavings.spending.toFixed(2) %></span>
+                    <span><%= euro(monthSavings.spending) %></span>
                 </div>
                 <div class="d-flex justify-content-between fw-bold <%= monthSavings.savings >= 0 ? 'text-success' : 'text-danger' %>">
                     <span>Prihranek</span>
-                    <span>€<%= monthSavings.savings.toFixed(2) %></span>
+                    <span><%= euro(monthSavings.savings) %></span>
                 </div>
                 <p class="small text-muted mb-0 mt-1">
                     Prihodki so šteti v mesecu, ko jih prejmeš.
@@ -152,7 +151,7 @@
                     </th>
 
                     <th colspan="2" class="text-right">
-                        €<%= category.sumOfPayments.toFixed(2) %>
+                        <%= euro(category.sumOfPayments) %>
                     </th>
                 </tr>
             </thead>
@@ -173,7 +172,7 @@
                     <td class="align-middle">
                         <div>
                             <a href="/expenses/<%= expense.id %>"
-                                >€<%=expense.cost.toFixed(2) %></a
+                                ><%= euro(expense.cost) %></a
                             >
                         </div>
                     </td>
