@@ -8,7 +8,7 @@ const monthLink = (linkYear, monthIndex, categoryId) => {
         `&share=${share}` + (categoryId ? `&category=${categoryId}` : '')
 }
 const costCell = (cost, linkYear, monthIndex, categoryId) => cost
-    ? `<a class="text-reset" href="${monthLink(linkYear, monthIndex, categoryId)}">${cost.toFixed(2)}</a>`
+    ? `<a class="text-reset" href="${monthLink(linkYear, monthIndex, categoryId)}">${amount(cost)}</a>`
     : '–'
 // Income minus everything spent, not only the expenses in the table
 const spendingLabel = share === 'true'
@@ -51,20 +51,20 @@ const savingsTotal = incomeTotal - spendingTotal
                     </div>
                 </form>
                 <hr />
-                <h4>Skupaj: €<%= total.toFixed(2) %></h4>
+                <h4>Skupaj: <%= euro(total) %></h4>
                 <p class="lead">
-                    Povprečje na mesec: €<%= (total / 12).toFixed(2) %>
+                    Povprečje na mesec: <%= euro((total / 12)) %>
                 </p>
                 <% if (incomeTotal) { %>
                 <p class="mb-1">
                     <%= share === 'true' ? 'Prihodki gospodinjstva' : 'Moji prihodki' %>:
-                    €<%= incomeTotal.toFixed(2) %>
+                    <%= euro(incomeTotal) %>
                 </p>
                 <p class="mb-1">
-                    <%= spendingLabel %>: €<%= spendingTotal.toFixed(2) %>
+                    <%= spendingLabel %>: <%= euro(spendingTotal) %>
                 </p>
                 <p class="fw-bold mb-0 <%= savingsTotal >= 0 ? 'text-success' : 'text-danger' %>">
-                    Prihranek: €<%= savingsTotal.toFixed(2) %>
+                    Prihranek: <%= euro(savingsTotal) %>
                 </p>
                 <p class="small text-muted mb-0 mt-1">
                     Prihodki so šteti v mesecu, ko jih prejmeš.
@@ -85,6 +85,16 @@ const savingsTotal = incomeTotal - spendingTotal
                 </div>
             </div>
         </div>
+        <% if (incomeTotal) { %>
+        <div class="card mt-4">
+            <div class="card-body">
+                <h2 class="h6 mb-3">Prihodki in stroški po mesecih</h2>
+                <div class="chart-container chart-container-sm">
+                    <canvas id="savingsChart"></canvas>
+                </div>
+            </div>
+        </div>
+        <% } %>
     </div>
 
     <div class="col-md-12 table-responsive">
@@ -119,7 +129,7 @@ const savingsTotal = incomeTotal - spendingTotal
                         <small class="text-muted">▾</small>
                         <% } %>
                         <div class="d-md-none small fw-normal text-muted">
-                            €<%= row.total.toFixed(2) %>
+                            <%= euro(row.total) %>
                         </div>
                     </td>
                     <% row.months.forEach((cost, i) => { %>
@@ -129,7 +139,7 @@ const savingsTotal = incomeTotal - spendingTotal
                         <a
                             href="/report/compare?category=<%= row.id %>&share=<%= share %>"
                             title="Primerjaj z drugimi leti"
-                            >€<%= row.total.toFixed(2) %></a
+                            ><%= euro(row.total) %></a
                         >
                     </td>
                 </tr>
@@ -138,7 +148,7 @@ const savingsTotal = incomeTotal - spendingTotal
                     <td class="text-start ps-4">
                         <%= subRow.name %>
                         <div class="d-md-none small">
-                            €<%= subRow.total.toFixed(2) %>
+                            <%= euro(subRow.total) %>
                         </div>
                     </td>
                     <% subRow.months.forEach((cost, i) => { %>
@@ -148,7 +158,7 @@ const savingsTotal = incomeTotal - spendingTotal
                         <a
                             href="/report/compare?category=<%= subRow.id %>&share=<%= share %>"
                             title="Primerjaj z drugimi leti"
-                            >€<%= subRow.total.toFixed(2) %></a
+                            ><%= euro(subRow.total) %></a
                         >
                     </td>
                 </tr>
@@ -160,7 +170,7 @@ const savingsTotal = incomeTotal - spendingTotal
                     <% monthTotals.forEach((cost, i) => { %>
                     <td><%- costCell(cost, year, i) %></td>
                     <% }) %>
-                    <td>€<%= total.toFixed(2) %></td>
+                    <td><%= euro(total) %></td>
                 </tr>
                 <% if (incomeTotal) { %>
                 <tr class="fw-normal">
@@ -168,27 +178,27 @@ const savingsTotal = incomeTotal - spendingTotal
                         <a class="text-reset" href="/incomes?year=<%= year %>">Prihodki</a>
                     </td>
                     <% incomeMonths.forEach((income) => { %>
-                    <td><%= income ? income.toFixed(2) : '–' %></td>
+                    <td><%= income ? amount(income) : '–' %></td>
                     <% }) %>
-                    <td>€<%= incomeTotal.toFixed(2) %></td>
+                    <td><%= euro(incomeTotal) %></td>
                 </tr>
                 <tr class="fw-normal">
                     <td class="text-start"><%= spendingLabel %></td>
                     <% spendingMonths.forEach((spending) => { %>
-                    <td><%= spending ? spending.toFixed(2) : '–' %></td>
+                    <td><%= spending ? amount(spending) : '–' %></td>
                     <% }) %>
-                    <td>€<%= spendingTotal.toFixed(2) %></td>
+                    <td><%= euro(spendingTotal) %></td>
                 </tr>
                 <tr>
                     <td class="text-start">Prihranek</td>
                     <% incomeMonths.forEach((income, i) => {
                         const savings = income - spendingMonths[i] %>
                     <td class="<%= savings > 0 ? 'text-success' : savings < 0 ? 'text-danger' : '' %>">
-                        <%= income || spendingMonths[i] ? savings.toFixed(2) : '–' %>
+                        <%= income || spendingMonths[i] ? amount(savings) : '–' %>
                     </td>
                     <% }) %>
                     <td class="<%= savingsTotal >= 0 ? 'text-success' : 'text-danger' %>">
-                        €<%= savingsTotal.toFixed(2) %>
+                        <%= euro(savingsTotal) %>
                     </td>
                 </tr>
                 <% } %>
@@ -204,6 +214,10 @@ const savingsTotal = incomeTotal - spendingTotal
 <script>
     const monthLabels = <%- JSON.stringify(monthLabels) %>
     const categoryRows = <%- JSON.stringify(categoryRows) %>
-    const incomeMonths = <%- JSON.stringify(incomeTotal ? incomeMonths : null) %>
+    const savingsData = <%- JSON.stringify(incomeTotal ? {
+        incomeMonths,
+        spendingMonths,
+        spendingLabel,
+    } : null) %>
 </script>
 <script src="/javascripts/yearlyReportChart.js"></script>

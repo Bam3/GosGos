@@ -1,6 +1,7 @@
 const { Types } = require('mongoose')
 const Category = require('../models/category')
 const Expense = require('../models/expense')
+const { euro } = require('../utils/format')
 const User = require('../models/user')
 const {
     roundToTwo,
@@ -193,15 +194,15 @@ const calculateComparison = (req, expenses) => {
         )
 
         if (differenceOwed === 0) {
-            message = 'Fair and square!'
+            message = 'Poravnano, nihče nikomur ne dolguje.'
         } else if (expensesByUser.length > 1) {
             const secondUser = expensesByUser[1].name
-            message = `${secondUser} owes ${userWhoPaidMost} €${differenceOwed}`
+            message = `${secondUser} dolguje ${userWhoPaidMost} ${euro(differenceOwed)}`
         } else if (expensesByUser.length === 1) {
             const youPaidMost = userWhoPaidMost === req.session.passport.user
-            message = `You ${
-                youPaidMost ? 'are owed' : 'owe'
-            } ${differenceOwed}`
+            message = youPaidMost
+                ? `Dolgujejo ti ${euro(differenceOwed)}`
+                : `Dolguješ ${euro(differenceOwed)}`
         }
     }
     return { message, expensesByUser, expensesByCategory }

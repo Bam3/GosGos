@@ -22,7 +22,7 @@
                     </td>
                     <td class="align-middle">
                         <a href="/expenses/<%= expense.id %>">
-                            €<%= expense.cost.toFixed(2) %>
+                            <%= euro(expense.cost) %>
                         </a>
                     </td>
                     <td class="p-1 d-flex justify-content-center">

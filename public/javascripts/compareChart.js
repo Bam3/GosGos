@@ -1,3 +1,12 @@
+// 4.100,00 € in tooltips, 4.000 € on the axis
+const formatEuro = (value, digits = 2) =>
+    new Intl.NumberFormat('sl-SI', {
+        style: 'currency',
+        currency: 'EUR',
+        minimumFractionDigits: digits,
+        maximumFractionDigits: digits,
+    }).format(value)
+
 //Line chart: one line per year so the same months can be compared
 //https://coolors.co/palette/264653-287271-2a9d8f-8ab17d-babb74-e9c46a-efb366-f4a261-ee8959-e76f51
 const yearColors = [
@@ -40,14 +49,14 @@ new Chart(document.getElementById('compareChart'), {
             tooltip: {
                 callbacks: {
                     label: (context) =>
-                        `${context.dataset.label}: €${context.parsed.y.toFixed(2)}`,
+                        `${context.dataset.label}: ${formatEuro(context.parsed.y)}`,
                 },
             },
         },
         scales: {
             y: {
                 beginAtZero: true,
-                ticks: { callback: (value) => `€${value}` },
+                ticks: { callback: (value) => formatEuro(value, 0) },
             },
         },
     },

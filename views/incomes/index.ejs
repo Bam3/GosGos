@@ -39,7 +39,7 @@ for (const income of incomes) {
                 </option>
                 <% } %>
             </select>
-            <span class="ms-auto fw-bold">Prejeto skupaj: €<%= total.toFixed(2) %></span>
+            <span class="ms-auto fw-bold">Prejeto skupaj: <%= euro(total) %></span>
         </form>
 
         <% if (memberTotals.length) { %>
@@ -55,8 +55,8 @@ for (const income of incomes) {
                 <% for (const { member, received, earned } of memberTotals) { %>
                 <tr>
                     <td><%= member.username %></td>
-                    <td class="text-end">€<%= received.toFixed(2) %></td>
-                    <td class="text-end">€<%= earned.toFixed(2) %></td>
+                    <td class="text-end"><%= euro(received) %></td>
+                    <td class="text-end"><%= euro(earned) %></td>
                 </tr>
                 <% } %>
             </tbody>
@@ -73,7 +73,7 @@ for (const income of incomes) {
         <% for (const group of groups) { %>
         <div class="d-flex justify-content-between mt-3 mb-1">
             <h5 class="mb-0 text-capitalize"><%= group.label %></h5>
-            <span class="text-muted">€<%= group.total.toFixed(2) %></span>
+            <span class="text-muted"><%= euro(group.total) %></span>
         </div>
         <ul class="list-group">
             <% for (const income of group.incomes) { %>
@@ -91,14 +91,14 @@ for (const income of incomes) {
                     <% } %>
                 </div>
                 <div class="d-flex align-items-center gap-2">
-                    <span class="fw-bold text-nowrap">€<%= income.amount.toFixed(2) %></span>
+                    <span class="fw-bold text-nowrap"><%= euro(income.amount) %></span>
                     <a class="btn btn-light btn-sm" href="/incomes/<%= income.id %>/edit">Uredi</a>
                     <form
                         action="/incomes/<%= income.id %>?_method=DELETE"
                         method="POST"
                         onsubmit="return confirm('Izbrišem ta prihodek?')"
                     >
-                        <button class="btn btn-sm btn-warning">Izbriši</button>
+                        <button class="btn btn-sm btn-outline-danger">Izbriši</button>
                     </form>
                 </div>
             </li>

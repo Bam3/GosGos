@@ -6,6 +6,7 @@ const Expense = require('../models/expense')
 const PendingPayment = require('../models/pendingPayment')
 const { guessCategory } = require('./receipt')
 const { findTotal, findStore } = require('../utils/receiptParser')
+const { euro } = require('../utils/format')
 const { toPayDate } = require('../public/javascripts/pureFunctions')
 
 // The same payment can come twice (Apple Pay and SMS), within this time
@@ -148,7 +149,7 @@ module.exports.receivePayment = async (user, body) => {
     )
     return {
         id: payment._id,
-        message: `GosGos: €${cost.toFixed(2)}${merchant ? ` ${merchant}` : ''}`,
+        message: `GosGos: ${euro(cost)}${merchant ? ` ${merchant}` : ''}`,
     }
 }
 

@@ -36,7 +36,7 @@ const categoryLabel = (category) => category.parentCategory
                             <% } %>
                         </div>
                     </div>
-                    <span class="fs-4 fw-bold text-nowrap">€<%= payment.cost.toFixed(2) %></span>
+                    <span class="fs-4 fw-bold text-nowrap"><%= euro(payment.cost) %></span>
                 </div>
 
                 <% if (payment.text && payment.text !== payment.merchant) { %>

@@ -61,36 +61,36 @@
         </div>
     </fieldset>
     <hr />
-    <button type="submit" class="btn btn-primary btn-lg mt-3">Shrani</button>
+    <button type="submit" class="btn btn-success btn-lg mt-3">Shrani</button>
 </form>
 
 <hr class="my-4" />
 <section id="phone" class="mb-5">
-    <h2 class="h4">Phone connection</h2>
+    <h2 class="h4">Povezava s telefonom</h2>
     <p class="text-muted">
-        Your phone can send card payments to GosGos. They wait under
-        <a href="/payments">Čakajoči</a> until you confirm them, only then
-        they become expenses.
+        Telefon lahko plačila s kartico pošlje v GosGos. Počakajo med
+        <a href="/payments">Čakajočimi</a>, dokler jih ne potrdiš, šele
+        potem postanejo stroški.
     </p>
 
     <% if (newApiKey) { %>
     <div class="alert alert-warning">
         <p class="mb-2">
-            <b>Your new key.</b> Copy it now, it can not be shown again.
+            <b>Tvoj novi ključ.</b> Kopiraj ga zdaj, kasneje ga ni več mogoče prikazati.
         </p>
         <div class="input-group mb-2">
             <input id="apiKey" class="form-control font-monospace" value="Bearer <%= newApiKey %>" readonly />
-            <button class="btn btn-outline-secondary" type="button" data-copy="apiKey">Copy</button>
+            <button class="btn btn-outline-secondary" type="button" data-copy="apiKey">Kopiraj</button>
         </div>
     </div>
     <% } %>
 
     <p class="mb-2">
         <% if (user.apiKeyCreated) { %>
-        Key created on <%= user.apiKeyCreated.toLocaleDateString('en-GB') %>.
+        Ključ ustvarjen <%= user.apiKeyCreated.toLocaleDateString('sl-SI') %>.
         <% } else { %>
-        No key yet. Each person needs their own key, so payments are saved
-        under the right name.
+        Ključa še ni. Vsak potrebuje svoj ključ, da se plačila shranijo pod
+        pravo ime.
         <% } %>
     </p>
     <div class="d-flex flex-wrap gap-2 mb-4">
@@ -98,97 +98,97 @@
             action="/settings/api-key"
             method="POST"
             <% if (user.apiKeyCreated) { %>
-            onsubmit="return confirm('The old key will stop working. Continue?')"
+            onsubmit="return confirm('Stari ključ ne bo več deloval. Nadaljujem?')"
             <% } %>
         >
-            <button class="btn btn-primary">
-                <%= user.apiKeyCreated ? 'Create new key' : 'Create key' %>
+            <button class="btn btn-success">
+                <%= user.apiKeyCreated ? 'Ustvari nov ključ' : 'Ustvari ključ' %>
             </button>
         </form>
         <% if (user.apiKeyCreated) { %>
         <form
             action="/settings/api-key?_method=DELETE"
             method="POST"
-            onsubmit="return confirm('Your phone will no longer be able to send payments. Delete the key?')"
+            onsubmit="return confirm('Telefon ne bo več mogel pošiljati plačil. Izbrišem ključ?')"
         >
-            <button class="btn btn-outline-danger">Delete key</button>
+            <button class="btn btn-outline-danger">Izbriši ključ</button>
         </form>
         <% } %>
     </div>
 
-    <h3 class="h5">Values for the phone</h3>
-    <label class="form-label small text-muted mb-1" for="paymentsUrl">URL (method POST)</label>
+    <h3 class="h5">Podatki za telefon</h3>
+    <label class="form-label small text-muted mb-1" for="paymentsUrl">URL (metoda POST)</label>
     <div class="input-group input-group-sm mb-2">
         <input id="paymentsUrl" class="form-control font-monospace" value="<%= paymentsUrl %>" readonly />
-        <button class="btn btn-outline-secondary" type="button" data-copy="paymentsUrl">Copy</button>
+        <button class="btn btn-outline-secondary" type="button" data-copy="paymentsUrl">Kopiraj</button>
     </div>
     <p class="small mb-4">
-        Header <code>Authorization</code> = your key, starting with
+        Glava <code>Authorization</code> = tvoj ključ, ki se začne z
         <code>Bearer gg_</code>.
     </p>
 
     <details class="mb-3">
         <summary class="fw-semibold py-1">iPhone (Shortcuts)</summary>
-        <p class="mt-3 mb-1"><b>1. Test first, no payment needed</b></p>
+        <p class="mt-3 mb-1"><b>1. Najprej preizkus, brez plačila</b></p>
         <ol>
-            <li>Open <b>Shortcuts</b> → <b>Shortcuts</b> tab → <b>+</b>, name it "GosGos test".</li>
-            <li>Add the action <b>Get Contents of URL</b>, paste the URL above.</li>
+            <li>Odpri <b>Shortcuts</b> → zavihek <b>Shortcuts</b> → <b>+</b>, poimenuj ga "GosGos test".</li>
+            <li>Dodaj dejanje <b>Get Contents of URL</b> in prilepi zgornji URL.</li>
             <li>
-                Tap <b>▸</b> to show more: <b>Method</b> POST, <b>Headers</b>
-                <code>Authorization</code> = your key.
+                Tapni <b>▸</b> za več možnosti: <b>Method</b> POST,
+                <b>Headers</b> <code>Authorization</code> = tvoj ključ.
             </li>
             <li>
-                <b>Request Body</b> JSON with text fields:
+                <b>Request Body</b> JSON z besedilnimi polji:
                 <code>amount</code> = <code>12,34 €</code>,
                 <code>merchant</code> = <code>SPAR SLOVENIJA D.O.O.</code>,
                 <code>source</code> = <code>test</code>.
             </li>
-            <li>Add the action <b>Show Result</b> and tap <b>▶</b>.</li>
+            <li>Dodaj dejanje <b>Show Result</b> in tapni <b>▶</b>.</li>
             <li>
-                The result should be <code>GosGos: €12.34 SPAR …</code>. The
-                test payment is now under <a href="/payments">Čakajoči</a>,
-                discard it there.
+                Rezultat mora biti <code>GosGos: 12,34 € SPAR …</code>.
+                Testno plačilo je zdaj med <a href="/payments">Čakajočimi</a>,
+                tam ga zavrzi.
             </li>
         </ol>
 
-        <p class="mb-1"><b>2. Apple Pay payments</b></p>
+        <p class="mb-1"><b>2. Plačila z Apple Pay</b></p>
         <ol>
             <li>
-                <b>Automation</b> tab → <b>+</b> → <b>Wallet</b> (called
-                Transaction on older iOS) → choose your cards.
+                Zavihek <b>Automation</b> → <b>+</b> → <b>Wallet</b> (na
+                starejšem iOS <b>Transaction</b>) → izberi svoje kartice.
             </li>
             <li><b>Run Immediately</b> → <b>Next</b> → <b>New Blank Automation</b>.</li>
-            <li>Add <b>Get Contents of URL</b> with the same URL, method and header as the test.</li>
+            <li>Dodaj <b>Get Contents of URL</b> z enakim URL-jem, metodo in glavo kot pri preizkusu.</li>
             <li>
-                <b>Request Body</b> JSON, this time with variables:
+                <b>Request Body</b> JSON, tokrat s spremenljivkami:
                 <ul>
                     <li><code>amount</code> → <i>Shortcut Input → Amount</i></li>
                     <li><code>merchant</code> → <i>Shortcut Input → Merchant</i></li>
                     <li><code>card</code> → <i>Shortcut Input → Name</i></li>
-                    <li><code>source</code> → text <code>applepay</code></li>
+                    <li><code>source</code> → besedilo <code>applepay</code></li>
                 </ul>
             </li>
         </ol>
         <p class="small text-muted">
-            Only works for Apple Pay. iPhone does not let apps read
-            notifications of other apps.
+            Deluje samo za Apple Pay. iPhone aplikacijam ne dovoli brati
+            obvestil drugih aplikacij.
         </p>
 
-        <p class="mb-1"><b>3. Bank SMS (optional)</b></p>
+        <p class="mb-1"><b>3. SMS banke (neobvezno)</b></p>
         <ol>
             <li>
-                <b>Automation</b> → <b>+</b> → <b>Message</b>, Sender = your
-                bank, Message Contains <code>EUR</code> → <b>Run Immediately</b>.
+                <b>Automation</b> → <b>+</b> → <b>Message</b>, Sender = tvoja
+                banka, Message Contains <code>EUR</code> → <b>Run Immediately</b>.
             </li>
             <li>
-                <b>Get Contents of URL</b> as above, Request Body JSON:
+                <b>Get Contents of URL</b> kot zgoraj, Request Body JSON:
                 <code>text</code> → <i>Shortcut Input → Content</i>,
-                <code>source</code> → text <code>sms</code>.
+                <code>source</code> → besedilo <code>sms</code>.
             </li>
         </ol>
         <p class="small text-muted">
-            If a payment comes by Apple Pay and by SMS, GosGos keeps it only
-            once.
+            Če plačilo pride prek Apple Pay in prek SMS, ga GosGos shrani le
+            enkrat.
         </p>
     </details>
 
@@ -196,52 +196,52 @@
         <summary class="fw-semibold py-1">Android (MacroDroid)</summary>
         <ol class="mt-3">
             <li>
-                Install <b>MacroDroid</b> from the Play Store and allow
-                <b>notification access</b>.
+                Namesti <b>MacroDroid</b> iz Trgovine Play in dovoli
+                <b>dostop do obvestil</b>.
             </li>
             <li>
-                Settings → Apps → MacroDroid → Battery → <b>Unrestricted</b>,
-                otherwise Android may stop it.
+                Nastavitve → Aplikacije → MacroDroid → Baterija →
+                <b>Neomejeno</b>, sicer ga lahko Android ustavi.
             </li>
             <li>
-                <b>Add Macro</b>. Trigger: <b>Device Events → Notification →
-                Notification Received</b>, select your bank app, Text
+                <b>Add Macro</b>. Sprožilec: <b>Device Events → Notification →
+                Notification Received</b>, izberi aplikacijo banke, Text
                 <i>Contains</i> <code>EUR</code>.
             </li>
             <li>
-                Action: <b>Connectivity → HTTP Request</b>, method
-                <b>POST</b>, the URL above, header <code>Authorization</code> =
-                your key.
+                Dejanje: <b>Connectivity → HTTP Request</b>, metoda
+                <b>POST</b>, zgornji URL, glava <code>Authorization</code> =
+                tvoj ključ.
             </li>
             <li>
-                Body, content type <code>application/json</code>:
+                Telo, vrsta vsebine <code>application/json</code>:
                 <div class="input-group input-group-sm my-1">
                     <input id="androidBody" class="form-control font-monospace" value='{"text": "{not_title} {notification}", "source": "notification"}' readonly />
-                    <button class="btn btn-outline-secondary" type="button" data-copy="androidBody">Copy</button>
+                    <button class="btn btn-outline-secondary" type="button" data-copy="androidBody">Kopiraj</button>
                 </div>
                 <span class="small text-muted">
-                    If a variable stays as plain text, delete it and insert
-                    <i>Notification title</i> and <i>Notification text</i>
-                    with the magic text button instead. Some banks have the
-                    amount only in the text, not in the title.
+                    Če spremenljivka ostane navadno besedilo, jo izbriši in
+                    z gumbom za čarobno besedilo vstavi <i>Notification
+                    title</i> in <i>Notification text</i>. Nekatere banke
+                    imajo znesek samo v besedilu, ne v naslovu.
                 </span>
             </li>
-            <li>Name the macro "GosGos" and save it.</li>
+            <li>Makro poimenuj "GosGos" in ga shrani.</li>
         </ol>
         <p class="small text-muted">
-            The next card payment with a bank notification shows up under
-            Čakajoči. Check the amount, some banks also show the account
-            balance in the notification.
+            Naslednje plačilo s kartico z obvestilom banke se pokaže med
+            Čakajočimi. Preveri znesek, nekatere banke v obvestilu pokažejo
+            tudi stanje na računu.
         </p>
     </details>
 
     <details>
-        <summary class="fw-semibold py-1">If it does not work</summary>
+        <summary class="fw-semibold py-1">Če ne deluje</summary>
         <ul class="mt-3 small">
-            <li><code>Napačen ključ.</code> The key is wrong. It needs <code>Bearer </code> with a space before <code>gg_</code>. Create a new key if it is lost.</li>
-            <li><code>Znesek manjka.</code> The <code>amount</code> field is missing or misspelled.</li>
-            <li><code>Napačni podatki.</code> The request body is not JSON.</li>
-            <li>An HTML page or an address error: the URL is wrong.</li>
+            <li><code>Napačen ključ.</code> Ključ je napačen. Pred <code>gg_</code> mora biti <code>Bearer </code> s presledkom. Če si ga izgubil, ustvari novega.</li>
+            <li><code>Znesek manjka.</code> Polje <code>amount</code> manjka ali je napačno zapisano.</li>
+            <li><code>Napačni podatki.</code> Telo zahteve ni JSON.</li>
+            <li>Stran HTML ali napaka naslova: URL je napačen.</li>
         </ul>
     </details>
 </section>
@@ -256,7 +256,7 @@
             } catch (e) {
                 document.execCommand('copy')
             }
-            button.textContent = 'Copied ✓'
+            button.textContent = 'Kopirano ✓'
         })
     }
 </script>
