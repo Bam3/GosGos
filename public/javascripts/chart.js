@@ -2,12 +2,14 @@ const categoriesLabels = []
 const categoriesInputData = []
 const categoriesColor = []
 
-//Categories Pie Chart
-expensesByCategory.forEach((category) => {
-    categoriesLabels.push(category.name)
-    categoriesInputData.push(category.sumOfPayments)
-    categoriesColor.push(category.color)
-})
+//Categories Pie Chart, largest first like the category list
+;[...expensesByCategory]
+    .sort((a, b) => b.sumOfPayments - a.sumOfPayments)
+    .forEach((category) => {
+        categoriesLabels.push(category.name)
+        categoriesInputData.push(category.sumOfPayments)
+        categoriesColor.push(category.color)
+    })
 
 const dataCategories = {
     datasets: [

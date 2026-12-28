@@ -18,70 +18,89 @@
         </h1>
     </div>
 
-    <div class="col-md-4 mb-4">
+    <%
+    // "november 2026" when one whole month from the 1st is shown,
+    // otherwise the dates, e.g. "1. 11. 2026 – 15. 11. 2026"
+    const toDate = (value) => new Date(`${value}T00:00:00Z`)
+    const fromDate = toDate(filter.from)
+    const toDateValue = toDate(filter.to)
+    const sameMonth = fromDate.getUTCFullYear() === toDateValue.getUTCFullYear() &&
+        fromDate.getUTCMonth() === toDateValue.getUTCMonth()
+    const formatDay = (date) => date.toLocaleDateString('sl-SI', { timeZone: 'UTC' })
+    const lastDay = new Date(Date.UTC(fromDate.getUTCFullYear(), fromDate.getUTCMonth() + 1, 0)).getUTCDate()
+    // The default view of the current month ends today
+    const today = new Date().toISOString().substring(0, 10)
+    const wholeMonth = sameMonth && fromDate.getUTCDate() === 1 &&
+        (toDateValue.getUTCDate() === lastDay || filter.to === today)
+    const periodLabel = wholeMonth
+        ? fromDate.toLocaleDateString('sl-SI', { month: 'long', year: 'numeric', timeZone: 'UTC' })
+        : `${formatDay(fromDate)} – ${formatDay(toDateValue)}`
+    const monthUrl = (direction) =>
+        `/expenses?from=${filter.from}&to=${filter.to}&share=${filter.share}&${direction}=true`
+    %>
+    <div class="col-md-4 mb-3 mb-md-4">
         <div class="card">
             <div class="card-body">
-                <form
-                    action="/expenses/filter"
-                    method="POST"
-                    id="addNewExpense"
-                >
-                    <label for="dateFrom">Dan Plačila - od:</label>
-                    <div class="input-group mb-3">
-                        <input
-                            id="dateFrom"
-                            name="dateFrom"
-                            type="date"
-                            class="form-control"
-                            autocomplete
-                            value="<%= filter.from %>"
-                        />
-                    </div>
-
-                    <label for="dateTo">Dan Plačila - do:</label>
-                    <div class="input-group mb-3">
-                        <input
-                            id="dateTo"
-                            name="dateTo"
-                            type="date"
-                            class="form-control"
-                            autocomplete
-                            value="<%= filter.to %>"
-                        />
-                        <input
-                            id="share"
-                            name="share"
-                            type="hidden"
-                            class="form-control"
-                            value="<%= filter.share %>"
-                        />
-                    </div>
-                    <input type="hidden" name="lastMonth" value="false">
-                    <div class="d-grid col-12 mx-auto">
-                        <button class="btn btn-secondary">Filtriraj</button>
-                    </div>
-                </form>
-                <form action="/expenses/filter" method="POST">
-                    <input type="hidden" name="dateFrom" value="<%= filter.from %>">
-                    <input type="hidden" name="dateTo" value="<%= filter.to %>">
-                    <input type="hidden" name="share" value="<%= filter.share %>">
-                    <div class="d-flex flex-wrap gap-2 my-3">
+                <div class="d-flex align-items-center justify-content-between gap-2">
+                    <a
+                        class="btn btn-outline-secondary px-3"
+                        href="<%= monthUrl('lastMonth') %>"
+                        title="Prejšnji mesec"
+                        aria-label="Prejšnji mesec"
+                        >‹</a
+                    >
+                    <div class="text-center">
+                        <div class="fw-semibold fs-5 text-capitalize"><%= periodLabel %></div>
                         <button
-                            class="btn btn-outline-secondary flex-fill text-nowrap"
-                            name="lastMonth"
-                            value="true"
+                            class="btn btn-link btn-sm p-0 d-md-none"
+                            type="button"
+                            data-bs-toggle="collapse"
+                            data-bs-target="#dateRange"
+                            aria-expanded="false"
+                            aria-controls="dateRange"
                         >
-                            ‹ Prejšnji mesec
-                        </button>
-                        <button
-                            class="btn btn-outline-secondary flex-fill text-nowrap"
-                            name="nextMonth"
-                            value="true"
-                        >
-                            Naslednji mesec ›
+                            Izberi obdobje
                         </button>
                     </div>
-                </form>
+                    <a
+                        class="btn btn-outline-secondary px-3"
+                        href="<%= monthUrl('nextMonth') %>"
+                        title="Naslednji mesec"
+                        aria-label="Naslednji mesec"
+                        >›</a
+                    >
+                </div>
+                <%# Hidden on phones until opened, always shown from md up %>
+                <div id="dateRange" class="collapse d-md-block">
+                    <form action="/expenses/filter" method="POST" class="pt-3">
+                        <div class="row g-2 mb-3">
+                            <div class="col-6 col-md-12">
+                                <label for="dateFrom" class="form-label small mb-1">Od</label>
+                                <input
+                                    id="dateFrom"
+                                    name="dateFrom"
+                                    type="date"
+                                    class="form-control"
+                                    value="<%= filter.from %>"
+                                />
+                            </div>
+                            <div class="col-6 col-md-12">
+                                <label for="dateTo" class="form-label small mb-1">Do</label>
+                                <input
+                                    id="dateTo"
+                                    name="dateTo"
+                                    type="date"
+                                    class="form-control"
+                                    value="<%= filter.to %>"
+                                />
+                            </div>
+                        </div>
+                        <input type="hidden" name="share" value="<%= filter.share %>" />
+                        <div class="d-grid">
+                            <button class="btn btn-secondary">Prikaži obdobje</button>
+                        </div>
+                    </form>
+                </div>
             </div>
         </div>
     </div>
@@ -89,8 +108,7 @@
     <div class="col-md-4 mb-4">
         <div class="card">
             <div class="card-body">
-                <p class="display-6">Obračun</p>
-                <hr />
+                <h2 class="h5 mb-3">Obračun</h2>
                 <% for (user of comparison.expensesByUser) { %>
                 <div>
                     <h5 class="lead">
@@ -133,58 +151,92 @@
             </div>
         </div>
     </div>
-    <div class="col-md-4 mb-4">
+    <%# On phones the chart comes after the expenses %>
+    <div class="col-md-4 mb-4 order-last order-md-0">
         <div class="card">
             <div class="card-body">
-                <canvas id="myChartCategories"></canvas>
+                <div class="pie-container">
+                    <canvas id="myChartCategories"></canvas>
+                </div>
             </div>
         </div>
     </div>
 
-    <% for (category of comparison.expensesByCategory) { %>
-    <div class="col-md-4 table-responsive">
-        <table class="table table-hover table-borderless">
-            <thead class="table-light">
-                <tr>
-                    <th colspan="2" class="text-left">
-                        <%= category.name.toUpperCase() %>
-                    </th>
-
-                    <th colspan="2" class="text-right">
-                        <%= euro(category.sumOfPayments) %>
-                    </th>
-                </tr>
-            </thead>
-            <tbody class="">
-                <% for (expense of expenses) { %> <%
-                if(expense.category.parentCategory.id === category.id ||
-                expense.category.id === category.id) { %>
-                <tr>
-                    <td class="align-middle" scope="row">
-                        <div>
-                            <%=expense.payDate.toLocaleDateString('de-CH',{year:"2-digit",
-                            month: "2-digit", day:"2-digit"})%>
-                        </div>
-                    </td>
-                    <td class="align-middle">
-                        <div><%=expense.category.name %></div>
-                    </td>
-                    <td class="align-middle">
-                        <div>
-                            <a href="/expenses/<%= expense.id %>"
-                                ><%= euro(expense.cost) %></a
-                            >
-                        </div>
-                    </td>
-                    <td class="p-1 d-flex justify-content-center">
-                        <%- include('../partials/name-tag', { payers: expense.payers }); %>
-                    </td>
-                </tr>
-                <% } %> <% } %>
-            </tbody>
-        </table>
+    <%
+    // Main categories with their totals, largest first. A click opens the
+    // expenses of the category below it
+    const categoryList = [...comparison.expensesByCategory].sort(
+        (a, b) => b.sumOfPayments - a.sumOfPayments,
+    )
+    const expensesOf = (category) => expenses.filter((expense) =>
+        expense.category.id === category.id ||
+        expense.category.parentCategory?.id === category.id)
+    // 1 strošek, 2 stroška, 3 stroški, 5 stroškov
+    const countLabel = (count) => {
+        const rest = count % 100
+        if (rest === 1) return `${count} strošek`
+        if (rest === 2) return `${count} stroška`
+        if (rest === 3 || rest === 4) return `${count} stroški`
+        return `${count} stroškov`
+    }
+    %>
+    <div class="col-12 mb-4">
+        <% if (categoryList.length === 0) { %>
+        <p class="lead">Za to obdobje ni stroškov.</p>
+        <% } else { %>
+        <div class="list-group category-list">
+            <% for (const category of categoryList) {
+                const categoryExpenses = expensesOf(category)
+                const share = sum ? Math.round((category.sumOfPayments / sum) * 100) : 0 %>
+            <button
+                type="button"
+                class="list-group-item list-group-item-action d-flex align-items-center gap-2 category-toggle collapsed"
+                data-bs-toggle="collapse"
+                data-bs-target="#category-<%= category.id %>"
+                aria-expanded="false"
+                aria-controls="category-<%= category.id %>"
+            >
+                <span class="category-color" style="background-color: <%= category.color || '#adb5bd' %>"></span>
+                <span class="d-flex flex-column flex-md-row align-items-md-baseline gap-md-2 text-start">
+                    <span class="fw-semibold"><%= category.name %></span>
+                    <span class="small text-muted">
+                        <%= countLabel(categoryExpenses.length) %> · <%= share %> %
+                    </span>
+                </span>
+                <span class="ms-auto fw-bold text-nowrap"><%= euro(category.sumOfPayments) %></span>
+                <span class="chevron text-muted" aria-hidden="true">›</span>
+            </button>
+            <div id="category-<%= category.id %>" class="collapse">
+                <div class="list-group-item p-0 bg-body-tertiary">
+                    <table class="table table-sm table-borderless align-middle mb-0 category-expenses">
+                        <tbody>
+                            <% for (const expense of categoryExpenses) { %>
+                            <tr>
+                                <td class="ps-3 text-nowrap text-muted small">
+                                    <%= expense.payDate.toLocaleDateString('sl-SI', { day: 'numeric', month: 'numeric', timeZone: 'UTC' }) %>
+                                </td>
+                                <td class="w-100">
+                                    <%= expense.category.name %>
+                                    <% if (expense.description) { %>
+                                    <div class="small text-muted"><%= expense.description %></div>
+                                    <% } %>
+                                </td>
+                                <td class="text-end text-nowrap">
+                                    <a href="/expenses/<%= expense.id %>"><%= euro(expense.cost) %></a>
+                                </td>
+                                <td class="pe-3">
+                                    <%- include('../partials/name-tag', { payers: expense.payers }); %>
+                                </td>
+                            </tr>
+                            <% } %>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+            <% } %>
+        </div>
+        <% } %>
     </div>
-    <% } %>
 </div>
 <script>
     const expenses = <%- JSON.stringify(expenses) %>

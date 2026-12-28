@@ -43,3 +43,125 @@
 .chart-container.chart-container-sm {
     height: 260px;
 }
+
+/* Links in tables (amounts, totals) in the text color with a light
+   underline, so a table of numbers does not turn blue */
+.table a:not(.btn) {
+    color: inherit;
+    text-decoration-color: rgba(33, 37, 41, 0.25);
+    text-underline-offset: 3px;
+}
+.table a:not(.btn):hover {
+    text-decoration-color: currentColor;
+}
+
+/* Category pie chart: smaller on phones, it comes after the expenses */
+.pie-container {
+    max-width: 260px;
+    margin: 0 auto;
+}
+@media (min-width: 768px) {
+    .pie-container {
+        max-width: none;
+    }
+}
+
+/* Category list on the expenses page: the arrow turns when it opens */
+.category-toggle .chevron {
+    display: inline-block;
+    font-size: 1.25rem;
+    line-height: 1;
+    transition: transform 0.2s;
+}
+.category-toggle:not(.collapsed) .chevron {
+    transform: rotate(90deg);
+}
+.category-expenses td {
+    background-color: transparent;
+}
+.category-toggle .category-color {
+    flex-shrink: 0;
+}
+.category-expenses .name-tag {
+    width: 1.9rem;
+    height: 1.9rem;
+    font-size: 0.8rem;
+}
+
+/* Phones: menu bar at the bottom of the screen */
+.bottom-nav {
+    position: fixed;
+    right: 0;
+    bottom: 0;
+    left: 0;
+    z-index: 1030;
+    display: flex;
+    align-items: stretch;
+    padding-bottom: env(safe-area-inset-bottom);
+    border-top: 1px solid rgba(255, 255, 255, 0.1);
+}
+.bottom-nav-item {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 0.1rem;
+    min-height: 3.75rem;
+    padding: 0.35rem 0;
+    border: 0;
+    background: none;
+    color: rgba(255, 255, 255, 0.6);
+    font-size: 0.7rem;
+    text-decoration: none;
+}
+.bottom-nav-item .bi {
+    font-size: 1.35rem;
+    line-height: 1;
+}
+.bottom-nav-item.active,
+.bottom-nav-item:hover {
+    color: #fff;
+}
+.bottom-nav-add-circle {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 3rem;
+    height: 3rem;
+    border-radius: 50%;
+    background-color: var(--bs-success);
+    color: #fff;
+}
+.bottom-nav-add.active .bottom-nav-add-circle {
+    box-shadow: 0 0 0 3px rgba(255, 255, 255, 0.35);
+}
+.bottom-nav-badge {
+    position: absolute;
+    top: -0.35rem;
+    right: -0.9rem;
+    font-size: 0.6rem;
+}
+/* Room for the bar, so it does not cover the end of the page */
+@media (max-width: 991.98px) {
+    body.has-bottom-nav {
+        padding-bottom: calc(3.75rem + env(safe-area-inset-bottom));
+    }
+}
+.more-menu .list-group-item {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    padding: 0.85rem 0.25rem;
+}
+.more-menu .list-group-item .bi {
+    font-size: 1.15rem;
+    width: 1.5rem;
+    text-align: center;
+}
+.more-menu .list-group-item.active {
+    background-color: var(--bs-secondary-bg);
+    border-color: var(--bs-border-color);
+    color: inherit;
+    font-weight: 600;
+}

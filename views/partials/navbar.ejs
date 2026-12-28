@@ -1,116 +1,128 @@
+<%
+// Menu item with the current page highlighted
+const active = (name) => (activeNav === name ? 'active' : '')
+const current = (name) => (activeNav === name ? 'aria-current="page"' : '')
+const pending = typeof pendingCount !== 'undefined' ? pendingCount : 0
+const userMenuActive = ['settings', 'categories', 'debits'].includes(activeNav)
+%>
 <nav class="navbar sticky-top navbar-expand-lg navbar-dark bg-dark">
     <div class="container">
-        <a class="navbar-brand" href="/expenses/new">
-            <img
-                src="/icons/icon.svg"
-                alt=""
-                width="45"
-                height="45"
-                class="rounded-circle"
-            />
+        <a class="navbar-brand d-flex align-items-center gap-2" href="<%= currentUser ? '/expenses/new' : '/login' %>">
+            <img src="/icons/icon.svg" alt="" width="34" height="34" class="rounded-circle" />
+            GosGos
         </a>
-        <a class="navbar-brand" href="/expenses/new">GosGos</a>
-        <button
-            class="navbar-toggler"
-            type="button"
-            data-bs-toggle="collapse"
-            data-bs-target="#navbarNavAltMarkup"
-            aria-controls="navbarNavAltMarkup"
-            aria-expanded="false"
-            aria-label="Toggle navigation"
-        >
-            <span class="navbar-toggler-icon"></span>
-        </button>
-        <div class="collapse navbar-collapse" id="navbarNavAltMarkup">
-            <div class="navbar-nav">
-                <a class="nav-link" href="/expenses">Skupni</a>
-                <a class="nav-link" href="/myexpenses">Moji</a>
-                <a class="nav-link" href="/search">Iskanje</a>
-                <a class="nav-link" href="/report">Poročilo</a>
-                <a class="nav-link" href="/incomes">Prihodki</a>
-                <a class="nav-link" href="/categories">Kategorije</a>
-                <a class="nav-link" href="/debits">Trajniki</a>
-                <% if (currentUser) { %>
-                <a class="nav-link" href="/payments"
-                    >Čakajoči
-                    <% if (typeof pendingCount !== 'undefined' && pendingCount) { %>
-                    <span class="badge rounded-pill bg-warning text-dark"><%= pendingCount %></span>
-                    <% } %></a
-                >
-                <% } %>
-                <li class="nav-item dropdown">
-                    <a
-                        class="nav-link dropdown-toggle"
-                        href="#"
-                        id="navbarDarkDropdownMenuLink"
-                        role="button"
-                        data-bs-toggle="dropdown"
-                        aria-expanded="false"
-                    >
-                        Dodaj
-                    </a>
-                    <ul
-                        class="dropdown-menu dropdown-menu-dark"
-                        aria-labelledby="navbarDarkDropdownMenuLink"
-                    >
-                        <li>
-                            <a class="dropdown-item" href="/expenses/new"
-                                >Strošek</a
-                            >
-                        </li>
-                        <li>
-                            <a class="dropdown-item" href="/categories/new"
-                                >Kategorijo</a
-                            >
-                        </li>
-                        <li>
-                            <a class="dropdown-item" href="/debits/new"
-                                >Trajnik</a
-                            >
-                        </li>
-                    </ul>
-                </li>
-                <!-- <li class="nav-item dropdown">
-                    <a
-                        class="nav-link dropdown-toggle"
-                        href="#"
-                        id="navbarDarkDropdownMenuLink"
-                        role="button"
-                        data-bs-toggle="dropdown"
-                        aria-expanded="false"
-                    >
-                        Whiskey
-                    </a>
-                    <ul
-                        class="dropdown-menu dropdown-menu-dark"
-                        aria-labelledby="navbarDarkDropdownMenuLink"
-                    >
-                        <li>
-                            <a class="dropdown-item" href="/whiskies">Vsi</a>
-                        </li>
-                        <li>
-                            <a class="dropdown-item" href="/whiskies/new"
-                                >Dodaj</a
-                            >
-                        </li>
-                        <li>
-                            <a class="dropdown-item" href="/whiskies/wishlist"
-                                >Wish List</a
-                            >
-                        </li>
-                    </ul>
-                </li> -->
+
+        <% if (!currentUser) { %>
+        <div class="navbar-nav ms-auto flex-row">
+            <a class="nav-link" href="/login">Prijava</a>
+        </div>
+        <% } else { %>
+        <%# Phones: only search up here, the rest is in the bar at the bottom %>
+        <a
+            class="nav-link text-white-50 fs-5 d-lg-none <%= active('search') %>"
+            href="/search"
+            aria-label="Iskanje"
+            ><i class="bi bi-search"></i
+        ></a>
+
+        <%# From lg up the menu is always open, there is no toggle button %>
+        <div class="collapse navbar-collapse">
+            <div class="navbar-nav me-auto">
+                <a class="nav-link <%= active('shared') %>" <%- current('shared') %> href="/expenses">Skupni</a>
+                <a class="nav-link <%= active('mine') %>" <%- current('mine') %> href="/myexpenses">Moji</a>
+                <a class="nav-link <%= active('report') %>" <%- current('report') %> href="/report">Poročilo</a>
+                <a class="nav-link <%= active('incomes') %>" <%- current('incomes') %> href="/incomes">Prihodki</a>
+                <a class="nav-link <%= active('payments') %>" <%- current('payments') %> href="/payments">
+                    Čakajoči
+                    <% if (pending) { %>
+                    <span class="badge rounded-pill bg-warning text-dark"><%= pending %></span>
+                    <% } %>
+                </a>
             </div>
-            <div class="navbar-nav ms-auto">
-                <% if (!currentUser) { %>
-                <a class="nav-link" href="/login">Prijava</a>
-                <% } else { %>
-                <a class="nav-link" href="/settings"
-                    ><%= currentUser.username %></a
-                >
-                <a class="nav-link" href="/logout">Odjava</a>
-                <% } %>
+            <div class="navbar-nav align-items-center gap-2">
+                <a
+                    class="nav-link px-2 <%= active('search') %>"
+                    <%- current('search') %>
+                    href="/search"
+                    title="Iskanje"
+                    aria-label="Iskanje"
+                    ><i class="bi bi-search"></i
+                ></a>
+                <a class="btn btn-success btn-sm px-3" href="/expenses/new">
+                    <i class="bi bi-plus-lg"></i> Strošek
+                </a>
+                <div class="nav-item dropdown">
+                    <a
+                        class="nav-link dropdown-toggle <%= userMenuActive ? 'active' : '' %>"
+                        href="#"
+                        id="userMenu"
+                        role="button"
+                        data-bs-toggle="dropdown"
+                        aria-expanded="false"
+                    >
+                        <%= currentUser.username %>
+                    </a>
+                    <ul class="dropdown-menu dropdown-menu-dark dropdown-menu-end" aria-labelledby="userMenu">
+                        <li><a class="dropdown-item <%= active('settings') %>" href="/settings">Nastavitve</a></li>
+                        <li><a class="dropdown-item <%= active('categories') %>" href="/categories">Kategorije</a></li>
+                        <li><a class="dropdown-item <%= active('debits') %>" href="/debits">Trajniki</a></li>
+                        <li><hr class="dropdown-divider" /></li>
+                        <li><a class="dropdown-item" href="/logout">Odjava</a></li>
+                    </ul>
+                </div>
             </div>
         </div>
+        <% } %>
     </div>
 </nav>
+
+<% if (currentUser) { %>
+<%# Phones: the most used pages always one tap away %>
+<nav class="bottom-nav navbar-dark bg-dark d-lg-none" aria-label="Glavni meni">
+    <a class="bottom-nav-item <%= active('shared') %>" <%- current('shared') %> href="/expenses">
+        <i class="bi bi-people"></i><span>Skupni</span>
+    </a>
+    <a class="bottom-nav-item <%= active('mine') %>" <%- current('mine') %> href="/myexpenses">
+        <i class="bi bi-person"></i><span>Moji</span>
+    </a>
+    <a class="bottom-nav-item bottom-nav-add <%= active('add') %>" <%- current('add') %> href="/expenses/new" aria-label="Dodaj strošek">
+        <span class="bottom-nav-add-circle"><i class="bi bi-plus-lg"></i></span>
+    </a>
+    <a class="bottom-nav-item <%= active('payments') %>" <%- current('payments') %> href="/payments">
+        <span class="position-relative">
+            <i class="bi bi-inbox"></i>
+            <% if (pending) { %>
+            <span class="bottom-nav-badge badge rounded-pill bg-warning text-dark"><%= pending %></span>
+            <% } %>
+        </span>
+        <span>Čakajoči</span>
+    </a>
+    <button
+        class="bottom-nav-item <%= ['report', 'incomes', 'search', 'categories', 'debits', 'settings'].includes(activeNav) ? 'active' : '' %>"
+        type="button"
+        data-bs-toggle="offcanvas"
+        data-bs-target="#moreMenu"
+        aria-controls="moreMenu"
+    >
+        <i class="bi bi-list"></i><span>Več</span>
+    </button>
+</nav>
+
+<div class="offcanvas offcanvas-bottom h-auto d-lg-none" tabindex="-1" id="moreMenu" aria-labelledby="moreMenuLabel">
+    <div class="offcanvas-header pb-1">
+        <h2 class="offcanvas-title h6 text-muted" id="moreMenuLabel"><%= currentUser.username %></h2>
+        <button type="button" class="btn-close" data-bs-dismiss="offcanvas" aria-label="Zapri"></button>
+    </div>
+    <div class="offcanvas-body pt-0">
+        <div class="list-group list-group-flush more-menu">
+            <a class="list-group-item list-group-item-action <%= active('report') %>" href="/report"><i class="bi bi-bar-chart"></i> Poročilo</a>
+            <a class="list-group-item list-group-item-action <%= active('incomes') %>" href="/incomes"><i class="bi bi-cash-coin"></i> Prihodki</a>
+            <a class="list-group-item list-group-item-action <%= active('search') %>" href="/search"><i class="bi bi-search"></i> Iskanje</a>
+            <a class="list-group-item list-group-item-action <%= active('categories') %>" href="/categories"><i class="bi bi-tags"></i> Kategorije</a>
+            <a class="list-group-item list-group-item-action <%= active('debits') %>" href="/debits"><i class="bi bi-arrow-repeat"></i> Trajniki</a>
+            <a class="list-group-item list-group-item-action <%= active('settings') %>" href="/settings"><i class="bi bi-gear"></i> Nastavitve</a>
+            <a class="list-group-item list-group-item-action text-danger" href="/logout"><i class="bi bi-box-arrow-right"></i> Odjava</a>
+        </div>
+    </div>
+</div>
+<% } %>

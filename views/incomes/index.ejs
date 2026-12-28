@@ -93,13 +93,6 @@ for (const income of incomes) {
                 <div class="d-flex align-items-center gap-2">
                     <span class="fw-bold text-nowrap"><%= euro(income.amount) %></span>
                     <a class="btn btn-light btn-sm" href="/incomes/<%= income.id %>/edit">Uredi</a>
-                    <form
-                        action="/incomes/<%= income.id %>?_method=DELETE"
-                        method="POST"
-                        onsubmit="return confirm('Izbrišem ta prihodek?')"
-                    >
-                        <button class="btn btn-sm btn-outline-danger">Izbriši</button>
-                    </form>
                 </div>
             </li>
             <% } %>

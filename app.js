@@ -205,10 +205,30 @@ passport.use(new LocalStrategy(User.authenticate()))
 passport.serializeUser(User.serializeUser())
 passport.deserializeUser(User.deserializeUser())
 
+// Which menu item the page belongs to, to highlight it
+const getActiveNav = (req) => {
+    const path = req.path
+    if (path === '/expenses/new') return 'add'
+    if (path === '/myexpenses') return 'mine'
+    if (path === '/expenses') {
+        return req.query.share === 'false' ? 'mine' : 'shared'
+    }
+    if (path.startsWith('/expenses')) return 'shared'
+    if (path.startsWith('/report')) return 'report'
+    if (path.startsWith('/incomes')) return 'incomes'
+    if (path.startsWith('/payments')) return 'payments'
+    if (path.startsWith('/search')) return 'search'
+    if (path.startsWith('/categories')) return 'categories'
+    if (path.startsWith('/debits')) return 'debits'
+    if (path.startsWith('/settings')) return 'settings'
+    return null
+}
+
 //local storage for storing things you need in templates...
 app.use(
     catchAsync(async (req, res, next) => {
         res.locals.currentUser = req.user
+        res.locals.activeNav = getActiveNav(req)
         res.locals.success = req.flash('success')
         res.locals.error = req.flash('error')
         res.locals.pendingCount =
