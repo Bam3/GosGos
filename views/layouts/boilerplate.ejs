@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="sl">
     <head>
         <meta charset="UTF-8" />
         <meta http-equiv="X-UA-Compatible" content="IE=edge" />
-        <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+        <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
         <title>GosGos</title>
         <link rel="icon" href="/icons/favicon-32.png" sizes="32x32" type="image/png" />
         <link rel="icon" href="/icons/icon.svg" type="image/svg+xml" />
@@ -20,13 +20,17 @@
             integrity="sha384-T3c6CoIi6uLrA9TneNEoa7RxnatzjcDSCmG1MXxSR1GAsXEV/Dwwykc2MPK8M2HN"
             crossorigin="anonymous"
         />
+        <link
+            rel="stylesheet"
+            href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css"
+        />
         <link rel="stylesheet" href="/stylesheets/app.css" />
         <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
     </head>
 
-    <body class="d-flex flex-column vh-100">
+    <body class="d-flex flex-column min-vh-100 <%= currentUser ? 'has-bottom-nav' : '' %>">
         <%- include('../partials/navbar') %> <%- include('../partials/flash') %>
-        <main class="container mt-3"><%- body %></main>
+        <main class="container mt-3 mb-4"><%- body %></main>
         <%- include('../partials/footer') %>
         <script
             src="https://cdn.jsdelivr.net/npm/@popperjs/core@2.10.2/dist/umd/popper.min.js"
